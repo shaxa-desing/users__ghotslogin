@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kirish</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="card">
+    <div class="brand">
+      <div class="brand-mark">A</div>
+      <div class="brand-name">Auth App</div>
+    </div>
+
+    <h1>Xush kelibsiz</h1>
+    <p class="subtitle">Hisobingizga kiring</p>
+
+    <div class="error-msg" id="errorMsg"></div>
+
+    <form id="loginForm">
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" placeholder="email@misol.com" required />
+      </div>
+      <div class="field">
+        <label for="password">Parol</label>
+        <input type="password" id="password" name="password" placeholder="Parolingiz" required />
+      </div>
+      <button type="submit" class="primary">Kirish</button>
+    </form>
+
+    <div class="switch">
+      Hisobingiz yo'qmi? <a href="/index.html">Ro'yxatdan o'ting</a>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('loginForm');
+    const errorMsg = document.getElementById('errorMsg');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorMsg.classList.remove('show');
+
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          errorMsg.textContent = data.error || 'Xatolik yuz berdi';
+          errorMsg.classList.add('show');
+          return;
+        }
+
+        window.location.href = data.redirect;
+      } catch (err) {
+        errorMsg.textContent = 'Server bilan bog\'lanishda xatolik';
+        errorMsg.classList.add('show');
+      }
+    });
+  </script>
+</body>
+</html>

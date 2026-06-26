@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bosh sahifa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="card dash-card">
+    <div class="avatar" id="avatar">?</div>
+    <h1 id="welcomeText">Salom!</h1>
+    <p class="subtitle">Siz muvaffaqiyatli tizimga kirdingiz</p>
+
+    <button class="secondary" id="logoutBtn">Chiqish</button>
+  </div>
+
+  <script>
+    async function loadUser() {
+      try {
+        const res = await fetch('/api/me');
+        if (!res.ok) {
+          window.location.href = '/login.html';
+          return;
+        }
+        const data = await res.json();
+        document.getElementById('welcomeText').textContent = `Salom, ${data.fullname}!`;
+        document.getElementById('avatar').textContent = data.fullname.charAt(0).toUpperCase();
+      } catch (err) {
+        window.location.href = '/login.html';
+      }
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      const res = await fetch('/api/logout', { method: 'POST' });
+      const data = await res.json();
+      window.location.href = data.redirect;
+    });
+
+    loadUser();
+  </script>
+</body>
+</html>

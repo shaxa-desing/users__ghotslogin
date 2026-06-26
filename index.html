@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ro'yxatdan o'tish</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="card">
+    <div class="brand">
+      <div class="brand-mark">A</div>
+      <div class="brand-name">Auth App</div>
+    </div>
+
+    <h1>Ro'yxatdan o'tish</h1>
+    <p class="subtitle">Yangi hisob yarating va boshlang</p>
+
+    <div class="error-msg" id="errorMsg"></div>
+
+    <form id="registerForm">
+      <div class="field">
+        <label for="fullname">To'liq ism</label>
+        <input type="text" id="fullname" name="fullname" placeholder="Ism Familiya" required />
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" placeholder="email@misol.com" required />
+      </div>
+      <div class="field">
+        <label for="password">Parol</label>
+        <input type="password" id="password" name="password" placeholder="Kamida 6 belgi" required />
+      </div>
+      <button type="submit" class="primary">Ro'yxatdan o'tish</button>
+    </form>
+
+    <div class="switch">
+      Hisobingiz bormi? <a href="/login.html">Login qiling</a>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('registerForm');
+    const errorMsg = document.getElementById('errorMsg');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorMsg.classList.remove('show');
+
+      const fullname = document.getElementById('fullname').value;
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+
+      try {
+        const res = await fetch('/api/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fullname, email, password })
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          errorMsg.textContent = data.error || 'Xatolik yuz berdi';
+          errorMsg.classList.add('show');
+          return;
+        }
+
+        window.location.href = data.redirect;
+      } catch (err) {
+        errorMsg.textContent = 'Server bilan bog\'lanishda xatolik';
+        errorMsg.classList.add('show');
+      }
+    });
+  </script>
+</body>
+</html>
